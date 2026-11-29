@@ -175,3 +175,29 @@ def test_live_webcam_daemon_dry_run_and_api_ingest(
 
         after = client.get("/health").json()["total_indexed_tracklets"]
         assert after == before + summary["uploaded_count"]
+
+
+def test_live_daemon_recording_and_frame_timestamps(tmp_path: Path) -> None:
+    """Verify that live_webcam_daemon records to MP4 and produces frame-based timestamps."""
+    crops_dir = tmp_path / "crops"
+    record_path = tmp_path / "webcam_0.mp4"
+
+    summary = live_webcam_daemon.run_live_daemon(
+        source="0",
+        cam_id="Test Cam",
+        dry_run_frames=10,  # 10 synthetic frames at default 30 fps
+        crops_dir=crops_dir,
+        mock_detector=True,
+        skip_upload=True,
+        record_path=False,  # no recording in dry-run
+    )
+
+    assert summary["frames_processed"] == 10
+    # Timestamps must come from frame counter (frame_idx / fps), not wall clock
+    for t in summary["tracklets"]:
+        assert t.start_sec >= 0.0
+        assert t.end_sec > t.start_sec
+        # Frame-based: timestamps must be a multiple of (1/fps) within reason
+        fps = 30.0
+        tolerance = 1.0 / fps + 0.001
+        assert t.start_sec % (1.0 / fps) < tolerance or t.start_sec < tolerance

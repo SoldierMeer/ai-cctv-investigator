@@ -1,0 +1,1185 @@
+[
+  {
+    "tracklet_id": "cam01_t0001_000166",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 1,
+    "start_sec": 1.67,
+    "end_sec": 4.67,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0001_000166_c1.jpg",
+      "data/tracklets/crops/cam01_t0001_000166_c2.jpg",
+      "data/tracklets/crops/cam01_t0001_000166_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0003_001516",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 3,
+    "start_sec": 15.17,
+    "end_sec": 18.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0003_001516_c1.jpg",
+      "data/tracklets/crops/cam01_t0003_001516_c2.jpg",
+      "data/tracklets/crops/cam01_t0003_001516_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0004_001516",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 4,
+    "start_sec": 15.17,
+    "end_sec": 18.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0004_001516_c1.jpg",
+      "data/tracklets/crops/cam01_t0004_001516_c2.jpg",
+      "data/tracklets/crops/cam01_t0004_001516_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0007_002833",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 7,
+    "start_sec": 28.33,
+    "end_sec": 31.33,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0007_002833_c1.jpg",
+      "data/tracklets/crops/cam01_t0007_002833_c2.jpg",
+      "data/tracklets/crops/cam01_t0007_002833_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0010_002916",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 10,
+    "start_sec": 29.17,
+    "end_sec": 32.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0010_002916_c1.jpg",
+      "data/tracklets/crops/cam01_t0010_002916_c2.jpg",
+      "data/tracklets/crops/cam01_t0010_002916_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0012_003116",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 12,
+    "start_sec": 31.17,
+    "end_sec": 34.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0012_003116_c1.jpg",
+      "data/tracklets/crops/cam01_t0012_003116_c2.jpg",
+      "data/tracklets/crops/cam01_t0012_003116_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0001_000466",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 1,
+    "start_sec": 4.67,
+    "end_sec": 6.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0001_000466_c1.jpg",
+      "data/tracklets/crops/cam01_t0001_000466_c2.jpg",
+      "data/tracklets/crops/cam01_t0001_000466_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0002_001500",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 2,
+    "start_sec": 15.0,
+    "end_sec": 15.1,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0002_001500_c1.jpg",
+      "data/tracklets/crops/cam01_t0002_001500_c2.jpg",
+      "data/tracklets/crops/cam01_t0002_001500_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0003_001816",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 3,
+    "start_sec": 18.17,
+    "end_sec": 20.67,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0003_001816_c1.jpg",
+      "data/tracklets/crops/cam01_t0003_001816_c2.jpg",
+      "data/tracklets/crops/cam01_t0003_001816_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0004_001816",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 4,
+    "start_sec": 18.17,
+    "end_sec": 19.83,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0004_001816_c1.jpg",
+      "data/tracklets/crops/cam01_t0004_001816_c2.jpg",
+      "data/tracklets/crops/cam01_t0004_001816_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0005_001933",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 5,
+    "start_sec": 19.33,
+    "end_sec": 19.43,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0005_001933_c1.jpg",
+      "data/tracklets/crops/cam01_t0005_001933_c2.jpg",
+      "data/tracklets/crops/cam01_t0005_001933_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0006_002816",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 6,
+    "start_sec": 28.17,
+    "end_sec": 28.27,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0006_002816_c1.jpg",
+      "data/tracklets/crops/cam01_t0006_002816_c2.jpg",
+      "data/tracklets/crops/cam01_t0006_002816_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0007_003133",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 7,
+    "start_sec": 31.33,
+    "end_sec": 33.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0007_003133_c1.jpg",
+      "data/tracklets/crops/cam01_t0007_003133_c2.jpg",
+      "data/tracklets/crops/cam01_t0007_003133_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0008_002850",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 8,
+    "start_sec": 28.5,
+    "end_sec": 28.6,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0008_002850_c1.jpg",
+      "data/tracklets/crops/cam01_t0008_002850_c2.jpg",
+      "data/tracklets/crops/cam01_t0008_002850_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0009_002866",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 9,
+    "start_sec": 28.67,
+    "end_sec": 30.83,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0009_002866_c1.jpg",
+      "data/tracklets/crops/cam01_t0009_002866_c2.jpg",
+      "data/tracklets/crops/cam01_t0009_002866_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0010_003233",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 10,
+    "start_sec": 32.33,
+    "end_sec": 33.33,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0010_003233_c1.jpg",
+      "data/tracklets/crops/cam01_t0010_003233_c2.jpg",
+      "data/tracklets/crops/cam01_t0010_003233_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0011_003100",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 11,
+    "start_sec": 31.0,
+    "end_sec": 31.1,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0011_003100_c1.jpg",
+      "data/tracklets/crops/cam01_t0011_003100_c2.jpg",
+      "data/tracklets/crops/cam01_t0011_003100_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0013_004350",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 13,
+    "start_sec": 43.5,
+    "end_sec": 43.6,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0013_004350_c1.jpg",
+      "data/tracklets/crops/cam01_t0013_004350_c2.jpg",
+      "data/tracklets/crops/cam01_t0013_004350_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam01_t0014_004366",
+    "video_id": "cam01_corridor.mp4",
+    "cam_id": "Cam 01",
+    "person_track_id": 14,
+    "start_sec": 43.67,
+    "end_sec": 46.5,
+    "crop_paths": [
+      "data/tracklets/crops/cam01_t0014_004366_c1.jpg",
+      "data/tracklets/crops/cam01_t0014_004366_c2.jpg",
+      "data/tracklets/crops/cam01_t0014_004366_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0001_000133",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 1,
+    "start_sec": 1.33,
+    "end_sec": 4.33,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0001_000133_c1.jpg",
+      "data/tracklets/crops/cam02_t0001_000133_c2.jpg",
+      "data/tracklets/crops/cam02_t0001_000133_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0001_000433",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 1,
+    "start_sec": 4.33,
+    "end_sec": 6.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0001_000433_c1.jpg",
+      "data/tracklets/crops/cam02_t0001_000433_c2.jpg",
+      "data/tracklets/crops/cam02_t0001_000433_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0002_000633",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 2,
+    "start_sec": 6.33,
+    "end_sec": 6.83,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0002_000633_c1.jpg",
+      "data/tracklets/crops/cam02_t0002_000633_c2.jpg",
+      "data/tracklets/crops/cam02_t0002_000633_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0003_001433",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 3,
+    "start_sec": 14.33,
+    "end_sec": 14.43,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0003_001433_c1.jpg",
+      "data/tracklets/crops/cam02_t0003_001433_c2.jpg",
+      "data/tracklets/crops/cam02_t0003_001433_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0004_002700",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 4,
+    "start_sec": 27.0,
+    "end_sec": 27.1,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0004_002700_c1.jpg",
+      "data/tracklets/crops/cam02_t0004_002700_c2.jpg",
+      "data/tracklets/crops/cam02_t0004_002700_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0005_002716",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 5,
+    "start_sec": 27.17,
+    "end_sec": 27.27,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0005_002716_c1.jpg",
+      "data/tracklets/crops/cam02_t0005_002716_c2.jpg",
+      "data/tracklets/crops/cam02_t0005_002716_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0006_002733",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 6,
+    "start_sec": 27.33,
+    "end_sec": 27.43,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0006_002733_c1.jpg",
+      "data/tracklets/crops/cam02_t0006_002733_c2.jpg",
+      "data/tracklets/crops/cam02_t0006_002733_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0007_002750",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 7,
+    "start_sec": 27.5,
+    "end_sec": 27.6,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0007_002750_c1.jpg",
+      "data/tracklets/crops/cam02_t0007_002750_c2.jpg",
+      "data/tracklets/crops/cam02_t0007_002750_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0008_002766",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 8,
+    "start_sec": 27.67,
+    "end_sec": 27.77,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0008_002766_c1.jpg",
+      "data/tracklets/crops/cam02_t0008_002766_c2.jpg",
+      "data/tracklets/crops/cam02_t0008_002766_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0009_002783",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 9,
+    "start_sec": 27.83,
+    "end_sec": 27.93,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0009_002783_c1.jpg",
+      "data/tracklets/crops/cam02_t0009_002783_c2.jpg",
+      "data/tracklets/crops/cam02_t0009_002783_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0010_002800",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 10,
+    "start_sec": 28.0,
+    "end_sec": 28.1,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0010_002800_c1.jpg",
+      "data/tracklets/crops/cam02_t0010_002800_c2.jpg",
+      "data/tracklets/crops/cam02_t0010_002800_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0011_002833",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 11,
+    "start_sec": 28.33,
+    "end_sec": 28.43,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0011_002833_c1.jpg",
+      "data/tracklets/crops/cam02_t0011_002833_c2.jpg",
+      "data/tracklets/crops/cam02_t0011_002833_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0012_002850",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 12,
+    "start_sec": 28.5,
+    "end_sec": 28.6,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0012_002850_c1.jpg",
+      "data/tracklets/crops/cam02_t0012_002850_c2.jpg",
+      "data/tracklets/crops/cam02_t0012_002850_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0013_002866",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 13,
+    "start_sec": 28.67,
+    "end_sec": 28.77,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0013_002866_c1.jpg",
+      "data/tracklets/crops/cam02_t0013_002866_c2.jpg",
+      "data/tracklets/crops/cam02_t0013_002866_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0014_002900",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 14,
+    "start_sec": 29.0,
+    "end_sec": 29.1,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0014_002900_c1.jpg",
+      "data/tracklets/crops/cam02_t0014_002900_c2.jpg",
+      "data/tracklets/crops/cam02_t0014_002900_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0015_004050",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 15,
+    "start_sec": 40.5,
+    "end_sec": 41.0,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0015_004050_c1.jpg",
+      "data/tracklets/crops/cam02_t0015_004050_c2.jpg",
+      "data/tracklets/crops/cam02_t0015_004050_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0016_004116",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 16,
+    "start_sec": 41.17,
+    "end_sec": 41.5,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0016_004116_c1.jpg",
+      "data/tracklets/crops/cam02_t0016_004116_c2.jpg",
+      "data/tracklets/crops/cam02_t0016_004116_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0017_004166",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 17,
+    "start_sec": 41.67,
+    "end_sec": 43.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0017_004166_c1.jpg",
+      "data/tracklets/crops/cam02_t0017_004166_c2.jpg",
+      "data/tracklets/crops/cam02_t0017_004166_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0018_004333",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 18,
+    "start_sec": 43.33,
+    "end_sec": 44.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0018_004333_c1.jpg",
+      "data/tracklets/crops/cam02_t0018_004333_c2.jpg",
+      "data/tracklets/crops/cam02_t0018_004333_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0019_004433",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 19,
+    "start_sec": 44.33,
+    "end_sec": 45.67,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0019_004433_c1.jpg",
+      "data/tracklets/crops/cam02_t0019_004433_c2.jpg",
+      "data/tracklets/crops/cam02_t0019_004433_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0020_004716",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 20,
+    "start_sec": 47.17,
+    "end_sec": 47.27,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0020_004716_c1.jpg",
+      "data/tracklets/crops/cam02_t0020_004716_c2.jpg",
+      "data/tracklets/crops/cam02_t0020_004716_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0021_004733",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 21,
+    "start_sec": 47.33,
+    "end_sec": 47.43,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0021_004733_c1.jpg",
+      "data/tracklets/crops/cam02_t0021_004733_c2.jpg",
+      "data/tracklets/crops/cam02_t0021_004733_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0022_004750",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 22,
+    "start_sec": 47.5,
+    "end_sec": 47.6,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0022_004750_c1.jpg",
+      "data/tracklets/crops/cam02_t0022_004750_c2.jpg",
+      "data/tracklets/crops/cam02_t0022_004750_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0023_004766",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 23,
+    "start_sec": 47.67,
+    "end_sec": 47.77,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0023_004766_c1.jpg",
+      "data/tracklets/crops/cam02_t0023_004766_c2.jpg",
+      "data/tracklets/crops/cam02_t0023_004766_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0024_004783",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 24,
+    "start_sec": 47.83,
+    "end_sec": 47.93,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0024_004783_c1.jpg",
+      "data/tracklets/crops/cam02_t0024_004783_c2.jpg",
+      "data/tracklets/crops/cam02_t0024_004783_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0025_004800",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 25,
+    "start_sec": 48.0,
+    "end_sec": 48.1,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0025_004800_c1.jpg",
+      "data/tracklets/crops/cam02_t0025_004800_c2.jpg",
+      "data/tracklets/crops/cam02_t0025_004800_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam02_t0026_004833",
+    "video_id": "cam02_walkway.mp4",
+    "cam_id": "Cam 02",
+    "person_track_id": 26,
+    "start_sec": 48.33,
+    "end_sec": 49.17,
+    "crop_paths": [
+      "data/tracklets/crops/cam02_t0026_004833_c1.jpg",
+      "data/tracklets/crops/cam02_t0026_004833_c2.jpg",
+      "data/tracklets/crops/cam02_t0026_004833_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0002_000300",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 2,
+    "start_sec": 3.0,
+    "end_sec": 6.0,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0002_000300_c1.jpg",
+      "data/tracklets/crops/cam03_t0002_000300_c2.jpg",
+      "data/tracklets/crops/cam03_t0002_000300_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0008_001267",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 8,
+    "start_sec": 12.68,
+    "end_sec": 15.68,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0008_001267_c1.jpg",
+      "data/tracklets/crops/cam03_t0008_001267_c2.jpg",
+      "data/tracklets/crops/cam03_t0008_001267_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0008_001568",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 8,
+    "start_sec": 15.68,
+    "end_sec": 18.68,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0008_001568_c1.jpg",
+      "data/tracklets/crops/cam03_t0008_001568_c2.jpg",
+      "data/tracklets/crops/cam03_t0008_001568_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0008_001868",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 8,
+    "start_sec": 18.69,
+    "end_sec": 21.69,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0008_001868_c1.jpg",
+      "data/tracklets/crops/cam03_t0008_001868_c2.jpg",
+      "data/tracklets/crops/cam03_t0008_001868_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0008_002168",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 8,
+    "start_sec": 21.69,
+    "end_sec": 24.69,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0008_002168_c1.jpg",
+      "data/tracklets/crops/cam03_t0008_002168_c2.jpg",
+      "data/tracklets/crops/cam03_t0008_002168_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0010_002769",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 10,
+    "start_sec": 27.69,
+    "end_sec": 30.69,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0010_002769_c1.jpg",
+      "data/tracklets/crops/cam03_t0010_002769_c2.jpg",
+      "data/tracklets/crops/cam03_t0010_002769_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0013_003436",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 13,
+    "start_sec": 34.37,
+    "end_sec": 37.37,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0013_003436_c1.jpg",
+      "data/tracklets/crops/cam03_t0013_003436_c2.jpg",
+      "data/tracklets/crops/cam03_t0013_003436_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0016_003470",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 16,
+    "start_sec": 34.7,
+    "end_sec": 37.7,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0016_003470_c1.jpg",
+      "data/tracklets/crops/cam03_t0016_003470_c2.jpg",
+      "data/tracklets/crops/cam03_t0016_003470_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0013_003737",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 13,
+    "start_sec": 37.37,
+    "end_sec": 40.37,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0013_003737_c1.jpg",
+      "data/tracklets/crops/cam03_t0013_003737_c2.jpg",
+      "data/tracklets/crops/cam03_t0013_003737_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0016_003770",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 16,
+    "start_sec": 37.7,
+    "end_sec": 40.7,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0016_003770_c1.jpg",
+      "data/tracklets/crops/cam03_t0016_003770_c2.jpg",
+      "data/tracklets/crops/cam03_t0016_003770_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0013_004037",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 13,
+    "start_sec": 40.37,
+    "end_sec": 43.37,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0013_004037_c1.jpg",
+      "data/tracklets/crops/cam03_t0013_004037_c2.jpg",
+      "data/tracklets/crops/cam03_t0013_004037_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0021_004838",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 21,
+    "start_sec": 48.38,
+    "end_sec": 51.38,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0021_004838_c1.jpg",
+      "data/tracklets/crops/cam03_t0021_004838_c2.jpg",
+      "data/tracklets/crops/cam03_t0021_004838_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0029_005872",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 29,
+    "start_sec": 58.73,
+    "end_sec": 61.73,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0029_005872_c1.jpg",
+      "data/tracklets/crops/cam03_t0029_005872_c2.jpg",
+      "data/tracklets/crops/cam03_t0029_005872_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0029_006172",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 29,
+    "start_sec": 61.73,
+    "end_sec": 64.73,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0029_006172_c1.jpg",
+      "data/tracklets/crops/cam03_t0029_006172_c2.jpg",
+      "data/tracklets/crops/cam03_t0029_006172_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0029_006473",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 29,
+    "start_sec": 64.73,
+    "end_sec": 67.73,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0029_006473_c1.jpg",
+      "data/tracklets/crops/cam03_t0029_006473_c2.jpg",
+      "data/tracklets/crops/cam03_t0029_006473_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0029_006773",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 29,
+    "start_sec": 67.73,
+    "end_sec": 70.73,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0029_006773_c1.jpg",
+      "data/tracklets/crops/cam03_t0029_006773_c2.jpg",
+      "data/tracklets/crops/cam03_t0029_006773_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0029_007073",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 29,
+    "start_sec": 70.74,
+    "end_sec": 73.74,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0029_007073_c1.jpg",
+      "data/tracklets/crops/cam03_t0029_007073_c2.jpg",
+      "data/tracklets/crops/cam03_t0029_007073_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0001_000283",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 1,
+    "start_sec": 2.84,
+    "end_sec": 2.94,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0001_000283_c1.jpg",
+      "data/tracklets/crops/cam03_t0001_000283_c2.jpg",
+      "data/tracklets/crops/cam03_t0001_000283_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0002_000600",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 2,
+    "start_sec": 6.01,
+    "end_sec": 7.51,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0002_000600_c1.jpg",
+      "data/tracklets/crops/cam03_t0002_000600_c2.jpg",
+      "data/tracklets/crops/cam03_t0002_000600_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0003_000767",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 3,
+    "start_sec": 7.67,
+    "end_sec": 8.01,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0003_000767_c1.jpg",
+      "data/tracklets/crops/cam03_t0003_000767_c2.jpg",
+      "data/tracklets/crops/cam03_t0003_000767_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0004_000817",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 4,
+    "start_sec": 8.17,
+    "end_sec": 9.18,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0004_000817_c1.jpg",
+      "data/tracklets/crops/cam03_t0004_000817_c2.jpg",
+      "data/tracklets/crops/cam03_t0004_000817_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0005_000934",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 5,
+    "start_sec": 9.34,
+    "end_sec": 9.51,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0005_000934_c1.jpg",
+      "data/tracklets/crops/cam03_t0005_000934_c2.jpg",
+      "data/tracklets/crops/cam03_t0005_000934_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0006_001234",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 6,
+    "start_sec": 12.35,
+    "end_sec": 12.45,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0006_001234_c1.jpg",
+      "data/tracklets/crops/cam03_t0006_001234_c2.jpg",
+      "data/tracklets/crops/cam03_t0006_001234_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0007_001251",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 7,
+    "start_sec": 12.51,
+    "end_sec": 12.61,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0007_001251_c1.jpg",
+      "data/tracklets/crops/cam03_t0007_001251_c2.jpg",
+      "data/tracklets/crops/cam03_t0007_001251_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0008_002469",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 8,
+    "start_sec": 24.69,
+    "end_sec": 27.03,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0008_002469_c1.jpg",
+      "data/tracklets/crops/cam03_t0008_002469_c2.jpg",
+      "data/tracklets/crops/cam03_t0008_002469_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0009_002719",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 9,
+    "start_sec": 27.19,
+    "end_sec": 27.53,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0009_002719_c1.jpg",
+      "data/tracklets/crops/cam03_t0009_002719_c2.jpg",
+      "data/tracklets/crops/cam03_t0009_002719_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0011_003403",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 11,
+    "start_sec": 34.03,
+    "end_sec": 34.13,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0011_003403_c1.jpg",
+      "data/tracklets/crops/cam03_t0011_003403_c2.jpg",
+      "data/tracklets/crops/cam03_t0011_003403_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0012_003420",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 12,
+    "start_sec": 34.2,
+    "end_sec": 34.3,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0012_003420_c1.jpg",
+      "data/tracklets/crops/cam03_t0012_003420_c2.jpg",
+      "data/tracklets/crops/cam03_t0012_003420_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0013_004337",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 13,
+    "start_sec": 43.38,
+    "end_sec": 43.71,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0013_004337_c1.jpg",
+      "data/tracklets/crops/cam03_t0013_004337_c2.jpg",
+      "data/tracklets/crops/cam03_t0013_004337_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0014_003436",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 14,
+    "start_sec": 34.37,
+    "end_sec": 34.47,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0014_003436_c1.jpg",
+      "data/tracklets/crops/cam03_t0014_003436_c2.jpg",
+      "data/tracklets/crops/cam03_t0014_003436_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0015_003453",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 15,
+    "start_sec": 34.53,
+    "end_sec": 34.63,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0015_003453_c1.jpg",
+      "data/tracklets/crops/cam03_t0015_003453_c2.jpg",
+      "data/tracklets/crops/cam03_t0015_003453_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0016_004070",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 16,
+    "start_sec": 40.71,
+    "end_sec": 43.21,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0016_004070_c1.jpg",
+      "data/tracklets/crops/cam03_t0016_004070_c2.jpg",
+      "data/tracklets/crops/cam03_t0016_004070_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0017_004387",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 17,
+    "start_sec": 43.88,
+    "end_sec": 43.98,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0017_004387_c1.jpg",
+      "data/tracklets/crops/cam03_t0017_004387_c2.jpg",
+      "data/tracklets/crops/cam03_t0017_004387_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0018_004788",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 18,
+    "start_sec": 47.88,
+    "end_sec": 47.98,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0018_004788_c1.jpg",
+      "data/tracklets/crops/cam03_t0018_004788_c2.jpg",
+      "data/tracklets/crops/cam03_t0018_004788_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0019_004804",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 19,
+    "start_sec": 48.05,
+    "end_sec": 48.15,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0019_004804_c1.jpg",
+      "data/tracklets/crops/cam03_t0019_004804_c2.jpg",
+      "data/tracklets/crops/cam03_t0019_004804_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0020_004821",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 20,
+    "start_sec": 48.21,
+    "end_sec": 48.31,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0020_004821_c1.jpg",
+      "data/tracklets/crops/cam03_t0020_004821_c2.jpg",
+      "data/tracklets/crops/cam03_t0020_004821_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0021_005138",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 21,
+    "start_sec": 51.38,
+    "end_sec": 52.55,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0021_005138_c1.jpg",
+      "data/tracklets/crops/cam03_t0021_005138_c2.jpg",
+      "data/tracklets/crops/cam03_t0021_005138_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0022_005271",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 22,
+    "start_sec": 52.72,
+    "end_sec": 53.05,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0022_005271_c1.jpg",
+      "data/tracklets/crops/cam03_t0022_005271_c2.jpg",
+      "data/tracklets/crops/cam03_t0022_005271_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0023_005321",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 23,
+    "start_sec": 53.22,
+    "end_sec": 54.39,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0023_005321_c1.jpg",
+      "data/tracklets/crops/cam03_t0023_005321_c2.jpg",
+      "data/tracklets/crops/cam03_t0023_005321_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0024_005455",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 24,
+    "start_sec": 54.55,
+    "end_sec": 55.39,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0024_005455_c1.jpg",
+      "data/tracklets/crops/cam03_t0024_005455_c2.jpg",
+      "data/tracklets/crops/cam03_t0024_005455_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0025_005555",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 25,
+    "start_sec": 55.56,
+    "end_sec": 55.72,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0025_005555_c1.jpg",
+      "data/tracklets/crops/cam03_t0025_005555_c2.jpg",
+      "data/tracklets/crops/cam03_t0025_005555_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0026_005822",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 26,
+    "start_sec": 58.22,
+    "end_sec": 58.32,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0026_005822_c1.jpg",
+      "data/tracklets/crops/cam03_t0026_005822_c2.jpg",
+      "data/tracklets/crops/cam03_t0026_005822_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0027_005839",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 27,
+    "start_sec": 58.39,
+    "end_sec": 58.49,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0027_005839_c1.jpg",
+      "data/tracklets/crops/cam03_t0027_005839_c2.jpg",
+      "data/tracklets/crops/cam03_t0027_005839_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0028_005855",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 28,
+    "start_sec": 58.56,
+    "end_sec": 58.66,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0028_005855_c1.jpg",
+      "data/tracklets/crops/cam03_t0028_005855_c2.jpg",
+      "data/tracklets/crops/cam03_t0028_005855_c3.jpg"
+    ]
+  },
+  {
+    "tracklet_id": "cam03_t0029_007374",
+    "video_id": "cam03_street.mp4",
+    "cam_id": "Cam 03",
+    "person_track_id": 29,
+    "start_sec": 73.74,
+    "end_sec": 74.57,
+    "crop_paths": [
+      "data/tracklets/crops/cam03_t0029_007374_c1.jpg",
+      "data/tracklets/crops/cam03_t0029_007374_c2.jpg",
+      "data/tracklets/crops/cam03_t0029_007374_c3.jpg"
+    ]
+  }
+]

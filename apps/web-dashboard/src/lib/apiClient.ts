@@ -74,3 +74,64 @@ export function getCropImageUrl(cropPath: string): string {
     .join("/");
   return `${API_BASE_URL}/static/crops/${encodedPath}`;
 }
+
+// ---------------------------------------------------------------------------
+// Live Camera Lifecycle API
+// ---------------------------------------------------------------------------
+
+export interface LiveCameraStatus {
+  active: boolean;
+}
+
+export interface LiveCameraStartResponse {
+  status: string;
+  pid: number | null;
+}
+
+export interface LiveCameraStopResponse {
+  status: string;
+  recording_path: string | null;
+}
+
+export async function fetchLiveCameraStatus(): Promise<LiveCameraStatus> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/ingest/live/status`, {
+    method: "GET",
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new Error(`Live status check failed (${response.status})`);
+  }
+  return (await response.json()) as LiveCameraStatus;
+}
+
+export async function startLiveCamera(): Promise<LiveCameraStartResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/ingest/live/start`, {
+    method: "POST",
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    let detail = response.statusText;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body?.detail) detail = String(body.detail);
+    } catch { /* ignore */ }
+    throw new Error(`Failed to start live camera (${response.status}): ${detail}`);
+  }
+  return (await response.json()) as LiveCameraStartResponse;
+}
+
+export async function stopLiveCamera(): Promise<LiveCameraStopResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/ingest/live/stop`, {
+    method: "POST",
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    let detail = response.statusText;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body?.detail) detail = String(body.detail);
+    } catch { /* ignore */ }
+    throw new Error(`Failed to stop live camera (${response.status}): ${detail}`);
+  }
+  return (await response.json()) as LiveCameraStopResponse;
+}

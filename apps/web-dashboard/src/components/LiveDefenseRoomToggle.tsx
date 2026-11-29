@@ -1,8 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Database, Radio, ShieldCheck, WifiOff } from "lucide-react";
-import { fetchHealth, type HealthResponse } from "@/lib/apiClient";
+import React, { useCallback, useEffect, useState } from "react";
+import { Camera, CameraOff, Database, Loader2, Radio, ShieldCheck, WifiOff } from "lucide-react";
+import {
+  fetchHealth,
+  fetchLiveCameraStatus,
+  startLiveCamera,
+  stopLiveCamera,
+  type HealthResponse,
+} from "@/lib/apiClient";
 
 export interface LiveDefenseRoomToggleProps {
   liveDefenseMode: boolean;
@@ -20,6 +26,13 @@ export function LiveDefenseRoomToggle({
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [offline, setOffline] = useState<boolean>(false);
 
+  // Live camera state
+  const [cameraActive, setCameraActive] = useState<boolean>(false);
+  const [cameraLoading, setCameraLoading] = useState<boolean>(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [finalizing, setFinalizing] = useState<boolean>(false);
+
+  // Poll /health every 5 s
   useEffect(() => {
     let active = true;
 
@@ -37,18 +50,60 @@ export function LiveDefenseRoomToggle({
     };
 
     void pollHealth();
-    const timer = setInterval(() => {
-      void pollHealth();
-    }, 5000);
-
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
+    const timer = setInterval(() => { void pollHealth(); }, 5000);
+    return () => { active = false; clearInterval(timer); };
   }, [onHealthUpdate]);
 
-  const indexedCount =
-    externalTrackletCount ?? health?.total_indexed_tracklets ?? null;
+  // Sync live camera status on mount and every 3 s
+  useEffect(() => {
+    let active = true;
+
+    const syncStatus = async () => {
+      try {
+        const status = await fetchLiveCameraStatus();
+        if (!active) return;
+        setCameraActive(status.active);
+      } catch {
+        // API may be offline; keep last known state
+      }
+    };
+
+    void syncStatus();
+    const timer = setInterval(() => { void syncStatus(); }, 3000);
+    return () => { active = false; clearInterval(timer); };
+  }, []);
+
+  const handleStartCamera = useCallback(async () => {
+    setCameraLoading(true);
+    setCameraError(null);
+    try {
+      await startLiveCamera();
+      setCameraActive(true);
+      // Switch UI to Live Defense Room mode automatically
+      onToggle(true);
+    } catch (err) {
+      setCameraError(err instanceof Error ? err.message : "Failed to start camera.");
+    } finally {
+      setCameraLoading(false);
+    }
+  }, [onToggle]);
+
+  const handleStopCamera = useCallback(async () => {
+    setCameraLoading(true);
+    setFinalizing(true);
+    setCameraError(null);
+    try {
+      await stopLiveCamera();
+      setCameraActive(false);
+    } catch (err) {
+      setCameraError(err instanceof Error ? err.message : "Failed to stop camera.");
+    } finally {
+      setCameraLoading(false);
+      setFinalizing(false);
+    }
+  }, []);
+
+  const indexedCount = externalTrackletCount ?? health?.total_indexed_tracklets ?? null;
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -116,6 +171,61 @@ export function LiveDefenseRoomToggle({
           <span>Live Defense Room</span>
         </button>
       </div>
+
+      {/* Live Camera Start / Stop Controls */}
+      {cameraActive ? (
+        <button
+          type="button"
+          onClick={() => void handleStopCamera()}
+          disabled={cameraLoading}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-950/50 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-900/60 disabled:opacity-60"
+          title="Stop live camera and finalise webcam_0.mp4"
+        >
+          {cameraLoading && finalizing ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>Finalizing MP4…</span>
+            </>
+          ) : cameraLoading ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>Stopping…</span>
+            </>
+          ) : (
+            <>
+              <CameraOff className="h-3.5 w-3.5" />
+              <span>Stop Live Camera</span>
+            </>
+          )}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void handleStartCamera()}
+          disabled={cameraLoading || offline}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-950/50 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-900/60 disabled:opacity-60"
+          title="Start live webcam (source 0) and stream to FAISS"
+        >
+          {cameraLoading ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>Starting…</span>
+            </>
+          ) : (
+            <>
+              <Camera className="h-3.5 w-3.5" />
+              <span>Start Live Camera</span>
+            </>
+          )}
+        </button>
+      )}
+
+      {/* Camera error notice */}
+      {cameraError && (
+        <span className="max-w-xs truncate rounded border border-rose-500/30 bg-rose-950/40 px-2 py-1 font-mono text-[11px] text-rose-300">
+          {cameraError}
+        </span>
+      )}
     </div>
   );
 }

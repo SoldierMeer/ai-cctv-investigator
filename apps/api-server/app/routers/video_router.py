@@ -97,8 +97,27 @@ async def _stream_file_range(path: Path, start: int, end: int) -> AsyncIterator[
 
 @router.get("/video/{video_id}")
 async def stream_video(video_id: str, request: Request) -> StreamingResponse:
-    """Stream CCTV footage with HTTP 206 Partial Content byte-range seeking support."""
+    """Stream CCTV footage with HTTP 206 Partial Content byte-range seeking support.
+
+    If `video_id` is `webcam_0` (or `webcam_0.mp4`) and the live camera is still
+    actively recording, return HTTP 409 Conflict so the UI can prompt the user to
+    stop the camera before playback.
+    """
     settings = request.app.state.settings
+
+    # 409 guard: live recording in progress for webcam_0
+    _base = video_id.removesuffix(".mp4")
+    if _base == "webcam_0":
+        from routers.ingest_router import _live_active, _proc_alive  # noqa: PLC0415
+        if _live_active and _proc_alive():
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Live recording in progress — click 'Stop Live Camera' to save and "
+                    "play webcam_0.mp4."
+                ),
+            )
+
     video_path = resolve_safe_video_path(settings.raw_videos_dir, video_id)
     file_size = video_path.stat().st_size
     media_type, _ = mimetypes.guess_type(video_path.name)

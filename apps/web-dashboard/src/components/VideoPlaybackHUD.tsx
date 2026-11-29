@@ -72,6 +72,24 @@ export function VideoPlaybackHUD({
     }
   };
 
+  // Detect 409 Conflict (live recording still active) via fetch before rendering <video>
+  const [recordingConflict, setRecordingConflict] = useState<boolean>(false);
+
+  useEffect(() => {
+    setRecordingConflict(false);
+    if (!tracklet) return;
+    const baseId = tracklet.video_id.replace(/\.mp4$/i, "");
+    if (baseId !== "webcam_0") return;
+
+    // Probe the video endpoint to detect 409
+    const url = getVideoStreamUrl(tracklet.video_id);
+    fetch(url, { method: "GET", headers: { Range: "bytes=0-0" }, cache: "no-store" })
+      .then((r) => {
+        if (r.status === 409) setRecordingConflict(true);
+      })
+      .catch(() => { /* network error handled by video element's onError */ });
+  }, [tracklet?.tracklet_id, tracklet?.video_id]);
+
   const windowSpan = tracklet
     ? Math.max(0.1, tracklet.end_sec - tracklet.start_sec)
     : 3.0;
@@ -120,7 +138,20 @@ export function VideoPlaybackHUD({
         </div>
       ) : (
         <div className="space-y-3">
-          {streamError ? (
+          {recordingConflict ? (
+            <div className="flex aspect-video flex-col items-center justify-center rounded-lg border border-rose-500/40 bg-slate-950/90 p-5 text-center">
+              <AlertTriangle className="mb-2 h-7 w-7 text-rose-400" />
+              <p className="text-sm font-semibold text-rose-200">
+                Live Recording in Progress
+              </p>
+              <p className="mt-1 max-w-md text-xs text-slate-400">
+                Live recording in progress — click &apos;Stop Live Camera&apos; to save and play webcam_0.mp4.
+              </p>
+              <div className="mt-3 rounded border border-rose-800/50 bg-rose-950/60 px-3 py-1.5 font-mono text-[11px] text-rose-300">
+                GET /api/v1/video/{tracklet.video_id} → 409 Conflict
+              </div>
+            </div>
+          ) : streamError ? (
             <div className="flex aspect-video flex-col items-center justify-center rounded-lg border border-amber-500/30 bg-slate-950/90 p-5 text-center">
               <AlertTriangle className="mb-2 h-7 w-7 text-amber-400" />
               <p className="text-sm font-semibold text-amber-200">

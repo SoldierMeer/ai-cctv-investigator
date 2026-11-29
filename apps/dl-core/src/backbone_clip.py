@@ -9,7 +9,10 @@ Wraps `open_clip` `'ViT-B-16'` (512-D shared space) and exposes:
 
 from __future__ import annotations
 
-from typing import Optional, Sequence, Tuple, Union
+import json
+from pathlib import Path
+import struct
+from typing import Dict, Optional, Sequence, Tuple, Union
 
 import open_clip
 from open_clip.model import text_global_pool
@@ -18,6 +21,88 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from _contracts import EMBED_DIM
+
+_SAFETENSORS_DTYPES = {
+    "F32": torch.float32,
+    "F16": torch.float16,
+    "BF16": torch.bfloat16,
+    "I64": torch.int64,
+    "I32": torch.int32,
+    "BOOL": torch.bool,
+}
+
+
+def _read_safetensors_no_mmap(ckpt_path: Path) -> Dict[str, torch.Tensor]:
+    """Stream safetensors sequentially via buffered file reads without mmap commit."""
+    state: Dict[str, torch.Tensor] = {}
+    with open(ckpt_path, "rb") as f:
+        hdr_len = struct.unpack("<Q", f.read(8))[0]
+        hdr = json.loads(f.read(hdr_len).decode("utf-8"))
+        data_offset = 8 + hdr_len
+        for name, meta in hdr.items():
+            if name == "__metadata__":
+                continue
+            dtype = _SAFETENSORS_DTYPES[meta["dtype"]]
+            start, end = meta["data_offsets"]
+            f.seek(data_offset + start)
+            buf = bytearray(end - start)
+            if f.readinto(buf) != len(buf):
+                raise EOFError(f"Short read while loading tensor '{name}' from {ckpt_path}")
+            state[name] = torch.frombuffer(buf, dtype=dtype).reshape(meta["shape"])
+    return state
+
+
+def _load_open_clip_low_mem(
+    model_name: str, pretrained: str
+) -> Optional[Tuple[nn.Module, object]]:
+    """Load HF-hosted OpenCLIP safetensors via meta device to avoid 3x RAM spikes."""
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError:
+        return None
+
+    cfg = open_clip.get_pretrained_cfg(model_name, pretrained)
+    hf_hub = cfg.get("hf_hub") if isinstance(cfg, dict) else None
+    if not hf_hub:
+        return None
+
+    repo_id = hf_hub.rstrip("/")
+    ckpt_path = hf_hub_download(repo_id=repo_id, filename="open_clip_model.safetensors")
+    ckpt_file = Path(ckpt_path)
+    if not ckpt_file.exists():
+        return None
+
+    with torch.device("meta"):
+        model, _, preprocess = open_clip.create_model_and_transforms(
+            model_name, pretrained=None, device="meta"
+        )
+    state = _read_safetensors_no_mmap(ckpt_file)
+    model.load_state_dict(state, strict=False, assign=True)
+    del state
+
+    for name, param in model.named_parameters():
+        if param.device.type == "meta":
+            raise RuntimeError(f"Parameter '{name}' remained on meta device after loading {ckpt_file}")
+
+    if (
+        hasattr(model, "attn_mask")
+        and getattr(model, "attn_mask") is not None
+        and model.attn_mask.device.type == "meta"
+    ):
+        mask = torch.empty(model.attn_mask.shape, dtype=torch.float32, device="cpu")
+        mask.fill_(float("-inf"))
+        mask.triu_(1)
+        model.attn_mask = mask
+
+    for name, buf in list(model.named_buffers()):
+        if buf.device.type == "meta":
+            parts = name.split(".")
+            parent = model
+            for part in parts[:-1]:
+                parent = getattr(parent, part)
+            setattr(parent, parts[-1], torch.zeros(buf.shape, dtype=buf.dtype, device="cpu"))
+
+    return model, preprocess
 
 
 class CLIPBackbone(nn.Module):
@@ -35,9 +120,17 @@ class CLIPBackbone(nn.Module):
         self.pretrained = pretrained
         self.context_length = int(context_length)
 
-        model, _, preprocess = open_clip.create_model_and_transforms(
-            model_name, pretrained=pretrained
+        loaded = (
+            _load_open_clip_low_mem(model_name, pretrained)
+            if pretrained is not None
+            else None
         )
+        if loaded is not None:
+            model, preprocess = loaded
+        else:
+            model, _, preprocess = open_clip.create_model_and_transforms(
+                model_name, pretrained=pretrained
+            )
         self.model = model
         self.preprocess = preprocess
         self.tokenizer = open_clip.get_tokenizer(model_name)

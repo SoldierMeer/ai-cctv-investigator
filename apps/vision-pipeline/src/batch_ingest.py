@@ -10,11 +10,13 @@ Scans raw `.mp4`/`.avi` footage under `data/raw_videos/`, executes:
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import logging
 from pathlib import Path
 import re
+import subprocess
 import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
@@ -143,6 +145,7 @@ def process_single_video(
     detector: Any,
     sampler: TrackletCropSampler,
     win_sec: float = TRACKLET_WIN_SEC,
+    sample_fps: Optional[float] = 6.0,
 ) -> List[TrackletMetadata]:
     """Run Stage 1 detection, ByteTrack tracking, and 3.0-second crop sampling on one video."""
     cap = cv2.VideoCapture(str(video_path))
@@ -153,13 +156,24 @@ def process_single_video(
     if not np.isfinite(fps) or fps <= 0.0:
         fps = 30.0
 
-    tracker = PedestrianTracker(frame_rate=int(round(fps)))
+    stride = 1
+    if sample_fps is not None and sample_fps > 0.0 and fps > sample_fps:
+        stride = max(1, int(round(fps / sample_fps)))
+    effective_fps = max(1, int(round(fps / stride)))
+
+    tracker = PedestrianTracker(frame_rate=effective_fps)
     buffers: Dict[int, Dict[str, Any]] = {}
     tracklets: List[TrackletMetadata] = []
     frame_idx = 0
 
     try:
         while True:
+            if stride > 1 and (frame_idx % stride) != 0:
+                if not cap.grab():
+                    break
+                frame_idx += 1
+                continue
+
             ok, frame = cap.read()
             if not ok or frame is None:
                 break
@@ -175,10 +189,12 @@ def process_single_video(
                     buf = {"win_start": timestamp, "frames": []}
                     buffers[tid] = buf
 
+                sub_crop = sampler.extract_crop(frame, trk["bbox"]).copy()
+                ch, cw = sub_crop.shape[:2]
                 buf["frames"].append(
                     {
-                        "frame": frame.copy(),
-                        "bbox": trk["bbox"],
+                        "frame": sub_crop,
+                        "bbox": [0.0, 0.0, float(cw), float(ch)],
                         "timestamp": timestamp,
                     }
                 )
@@ -254,9 +270,13 @@ def ingest_videos(
     crops_dir: Union[str, Path] = "data/tracklets/crops",
     mock_encoder: bool = False,
     mock_detector: bool = False,
+    sample_fps: Optional[float] = 6.0,
     device: str = "cpu",
     detector: Optional[Any] = None,
     encoder: Optional[Any] = None,
+    stage1_only: bool = False,
+    stage2_only: bool = False,
+    in_process: bool = False,
 ) -> Dict[str, Any]:
     """Execute full batch ingestion across raw videos and persist Stage 4 FAISS store."""
     v_dir = resolve_repo_path(video_dir)
@@ -269,32 +289,117 @@ def ingest_videos(
     cam_map = load_cam_map(cam_map_path)
     videos = discover_videos(v_dir)
 
-    if detector is not None:
-        det = detector
-    elif mock_detector:
-        det = SyntheticBoxDetector()
-    else:
-        det = PersonDetector(device=device)
-    sampler = TrackletCropSampler(crops_dir=crp_dir)
-    enc = encoder or build_crop_encoder(
-        checkpoint_path=ckpt_p, mock_encoder=mock_encoder, device=device
-    )
+    if stage2_only:
+        with open(man_p, "r", encoding="utf-8") as f:
+            all_tracklets = [TrackletMetadata.model_validate(item) for item in json.load(f)]
+    elif (
+        not stage1_only
+        and not in_process
+        and not mock_encoder
+        and not mock_detector
+        and detector is None
+        and encoder is None
+    ):
+        # Isolate heavy Stage 1 (YOLOv8 + OpenCV) and Stage 2 (CLIP + IRRA) in fresh processes
+        cmd_s1 = [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "--video-dir",
+            str(v_dir),
+            "--manifest-path",
+            str(man_p),
+            "--crops-dir",
+            str(crp_dir),
+            "--sample-fps",
+            str(sample_fps if sample_fps is not None else 0),
+            "--device",
+            device,
+            "--stage1-only",
+        ]
+        if cam_map_path is not None:
+            cmd_s1.extend(["--cam-map", str(resolve_repo_path(cam_map_path))])
+        subprocess.run(cmd_s1, check=True)
 
-    all_tracklets: List[TrackletMetadata] = []
-    for video_path in videos:
-        cam_id = infer_camera_id(video_path, cam_map)
-        all_tracklets.extend(
-            process_single_video(
+        cmd_s2 = [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "--video-dir",
+            str(v_dir),
+            "--checkpoint",
+            str(ckpt_p),
+            "--manifest-path",
+            str(man_p),
+            "--embeddings-path",
+            str(emb_p),
+            "--index-path",
+            str(idx_p),
+            "--crops-dir",
+            str(crp_dir),
+            "--device",
+            device,
+            "--stage2-only",
+        ]
+        subprocess.run(cmd_s2, check=True)
+        with open(man_p, "r", encoding="utf-8") as f:
+            all_tracklets = [TrackletMetadata.model_validate(item) for item in json.load(f)]
+        return {
+            "videos_processed": len(videos),
+            "total_tracklets": len(all_tracklets),
+            "indexed_vectors": len(all_tracklets),
+            "manifest_path": str(man_p),
+            "embeddings_path": str(emb_p),
+            "index_path": str(idx_p),
+        }
+    else:
+        if detector is not None:
+            det = detector
+        elif mock_detector:
+            det = SyntheticBoxDetector()
+        else:
+            det = PersonDetector(device=device)
+        sampler = TrackletCropSampler(crops_dir=crp_dir)
+
+        all_tracklets = []
+        for video_path in videos:
+            cam_id = infer_camera_id(video_path, cam_map)
+            video_tracklets = process_single_video(
                 video_path=video_path,
                 cam_id=cam_id,
                 detector=det,
                 sampler=sampler,
                 win_sec=TRACKLET_WIN_SEC,
+                sample_fps=sample_fps,
             )
-        )
+            logger.info(
+                "Processed %s (%s): %d tracklets", video_path.name, cam_id, len(video_tracklets)
+            )
+            all_tracklets.extend(video_tracklets)
+
+        if detector is None:
+            del det
+            gc.collect()
+
+    man_p.parent.mkdir(parents=True, exist_ok=True)
+    with open(man_p, "w", encoding="utf-8") as f:
+        json.dump([m.model_dump() for m in all_tracklets], f, indent=2)
+
+    if stage1_only:
+        return {
+            "videos_processed": len(videos),
+            "total_tracklets": len(all_tracklets),
+            "indexed_vectors": 0,
+            "manifest_path": str(man_p),
+            "embeddings_path": str(emb_p),
+            "index_path": str(idx_p),
+        }
+
+    enc = encoder or build_crop_encoder(
+        checkpoint_path=ckpt_p, mock_encoder=mock_encoder, device=device
+    )
 
     vectors: List[np.ndarray] = []
-    for meta in all_tracklets:
+    total_meta = len(all_tracklets)
+    for idx_m, meta in enumerate(all_tracklets, start=1):
         disk_crops = _resolve_disk_crop_paths(meta.crop_paths, crp_dir)
         vec = enc.encode_crops(disk_crops)
         vec_2d = np.asarray(vec, dtype=np.float32).reshape(1, EMBED_DIM)
@@ -302,15 +407,13 @@ def ingest_videos(
         vec_2d = vec_2d / norms
         assert np.allclose(np.linalg.norm(vec_2d, axis=1), 1.0, atol=1e-5)
         vectors.append(vec_2d)
+        if idx_m % 15 == 0 or idx_m == total_meta:
+            logger.info("Encoded %d/%d tracklets", idx_m, total_meta)
 
     if vectors:
         embeddings = np.ascontiguousarray(np.vstack(vectors), dtype=np.float32)
     else:
         embeddings = np.empty((0, EMBED_DIM), dtype=np.float32)
-
-    man_p.parent.mkdir(parents=True, exist_ok=True)
-    with open(man_p, "w", encoding="utf-8") as f:
-        json.dump([m.model_dump() for m in all_tracklets], f, indent=2)
 
     emb_p.parent.mkdir(parents=True, exist_ok=True)
     np.save(emb_p, embeddings)
@@ -359,6 +462,22 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Use contour-based synthetic box detector for offline smoke tests.",
     )
+    parser.add_argument(
+        "--sample-fps",
+        type=float,
+        default=6.0,
+        help="Target sampling FPS during batch ingestion (0 to process all frames).",
+    )
+    parser.add_argument(
+        "--stage1-only",
+        action="store_true",
+        help="Run Stage 1 detection/tracking/cropping only and write manifest.",
+    )
+    parser.add_argument(
+        "--stage2-only",
+        action="store_true",
+        help="Run Stage 2/3 crop encoding and Stage 4 FAISS indexing from existing manifest.",
+    )
     parser.add_argument("--device", type=str, default="cpu")
     return parser.parse_args(argv)
 
@@ -376,7 +495,10 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         crops_dir=args.crops_dir,
         mock_encoder=args.mock_encoder,
         mock_detector=args.mock_detector,
+        sample_fps=args.sample_fps if args.sample_fps > 0 else None,
         device=args.device,
+        stage1_only=args.stage1_only,
+        stage2_only=args.stage2_only,
     )
     print(
         f"Batch ingestion complete: videos={summary['videos_processed']}, "

@@ -3,13 +3,26 @@
 Captures frames from a local webcam (`--source 0`), RTSP stream, or video file,
 runs `PersonDetector` + `PedestrianTracker`, groups detections into 3.0-second windows,
 extracts top-3 sharpest crops via `TrackletCropSampler` tagged `cam_id="Live Defense Cam"`,
+records the continuous feed to `data/raw_videos/webcam_0.mp4` via `cv2.VideoWriter`,
 and uploads multipart payloads to `POST /api/v1/ingest/live`.
+
+Timestamps (start_sec / end_sec) are derived strictly from the recorded frame counter
+(frame_idx / fps) so they align 1:1 with the saved MP4.
+
+Stopping is triggered by:
+  - SIGINT / SIGTERM (Ctrl-C or OS kill)
+  - GET /api/v1/ingest/live/status returning {"active": false}
 """
 
 from __future__ import annotations
 
 import argparse
 import logging
+import os
+import shutil
+import signal
+import subprocess
+import tempfile
 from pathlib import Path
 import sys
 import time
@@ -34,6 +47,63 @@ from schemas import TrackletMetadata  # noqa: E402
 from tracker import PedestrianTracker  # noqa: E402
 
 logger = logging.getLogger(__name__)
+
+# Module-level stop flag toggled by SIGINT / SIGTERM
+_STOP_REQUESTED: bool = False
+
+
+def _signal_handler(signum: int, frame: object) -> None:  # noqa: ARG001
+    global _STOP_REQUESTED
+    logger.info("Signal %d received — requesting graceful stop.", signum)
+    _STOP_REQUESTED = True
+
+
+def _register_signals() -> None:
+    """Register SIGINT and SIGTERM handlers (no-op on platforms that lack SIGTERM)."""
+    signal.signal(signal.SIGINT, _signal_handler)
+    try:
+        signal.signal(signal.SIGTERM, _signal_handler)
+    except (OSError, AttributeError):
+        pass  # Windows may not expose SIGTERM cleanly
+
+
+def _poll_api_active(api_url: str, timeout: float = 1.0) -> bool:
+    """Return False if the API reports the live session has been stopped."""
+    try:
+        resp = httpx.get(
+            f"{api_url.rstrip('/')}/api/v1/ingest/live/status", timeout=timeout
+        )
+        if resp.status_code == 200:
+            return bool(resp.json().get("active", True))
+    except Exception:  # network not ready or not running in API mode
+        pass
+    return True  # keep running if status cannot be determined
+
+
+def _remux_with_ffmpeg(src: Path, dst: Path) -> bool:
+    """Try to remux *src* -> *dst* with libx264 + faststart via ffmpeg.
+
+    Returns True on success, False if ffmpeg is not on PATH or fails.
+    """
+    if shutil.which("ffmpeg") is None:
+        return False
+    try:
+        result = subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-i", str(src),
+                "-c:v", "libx264",
+                "-movflags", "+faststart",
+                str(dst),
+            ],
+            capture_output=True,
+            timeout=120,
+        )
+        return result.returncode == 0
+    except Exception as exc:
+        logger.warning("ffmpeg remux failed: %s", exc)
+        return False
 
 
 def generate_synthetic_frame(
@@ -122,10 +192,20 @@ def run_live_daemon(
     device: str = "cpu",
     mock_detector: bool = False,
     skip_upload: bool = False,
+    record_path: Optional[Union[str, Path]] = None,
     detector: Optional[Any] = None,
     http_client: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Run live webcam / stream tracklet extraction and upload to FastAPI."""
+    """Run live webcam / stream tracklet extraction and upload to FastAPI.
+
+    If *record_path* is None, the feed is recorded to
+    ``data/raw_videos/webcam_0.mp4`` (via a temp file so the final moov atom
+    is always written).  Pass ``record_path=False`` to disable recording
+    entirely (useful in dry-run / test mode).
+    """
+    global _STOP_REQUESTED
+    _STOP_REQUESTED = False
+
     crp_dir = Path(crops_dir)
     if not crp_dir.is_absolute():
         crp_dir = REPO_ROOT / crp_dir
@@ -138,7 +218,17 @@ def run_live_daemon(
     use_synthetic = False
     video_label = f"webcam_{source}"
 
+    # --- Determine whether we record to MP4 ---
+    # record_path=False or dry_run_frames mode -> no recording
+    # record_path=None -> default to data/raw_videos/webcam_0.mp4
+    should_record: bool
+    final_mp4: Optional[Path] = None
+    tmp_mp4: Optional[Path] = None
+    writer: Optional[cv2.VideoWriter] = None
+
     if dry_run_frames is not None:
+        # Dry-run: no MP4 recording, may use synthetic frames
+        should_record = False
         source_path = Path(source)
         if not source.isdigit() and source_path.exists():
             cap = cv2.VideoCapture(str(source_path))
@@ -150,6 +240,7 @@ def run_live_daemon(
             use_synthetic = True
             video_label = "live_defense_dry_run.mp4"
     else:
+        # Live capture
         src_arg: Union[int, str] = int(source) if source.isdigit() else source
         cap = cv2.VideoCapture(src_arg)
         if not cap.isOpened():
@@ -158,10 +249,46 @@ def run_live_daemon(
         if np.isfinite(stream_fps) and stream_fps > 0.0:
             fps = stream_fps
 
+        # Decide recording path
+        if record_path is False:  # type: ignore[comparison-overlap]
+            should_record = False
+        elif record_path is None:
+            # Default: record to data/raw_videos/webcam_0.mp4
+            raw_videos_dir = REPO_ROOT / "data" / "raw_videos"
+            raw_videos_dir.mkdir(parents=True, exist_ok=True)
+            final_mp4 = raw_videos_dir / "webcam_0.mp4"
+            should_record = True
+        else:
+            final_mp4 = Path(record_path)
+            final_mp4.parent.mkdir(parents=True, exist_ok=True)
+            should_record = True
+
     buffers: Dict[int, Dict[str, Any]] = {}
     emitted: List[TrackletMetadata] = []
     uploaded_count = 0
     frames_processed = 0
+
+    # Initialise VideoWriter for live recording (not used in dry-run mode)
+    if should_record and final_mp4 is not None and cap is not None:
+        frame_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 640)
+        frame_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 480)
+        # Write to a temp file first; rename/remux on exit so moov atom is complete
+        tmp_fd, tmp_name = tempfile.mkstemp(suffix="_raw.mp4", dir=str(final_mp4.parent))
+        os.close(tmp_fd)
+        tmp_mp4 = Path(tmp_name)
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        writer = cv2.VideoWriter(str(tmp_mp4), fourcc, fps, (frame_w, frame_h))
+        if not writer.isOpened():
+            logger.warning("VideoWriter failed to open %s — recording disabled.", tmp_mp4)
+            writer = None
+            tmp_mp4.unlink(missing_ok=True)
+            tmp_mp4 = None
+        else:
+            logger.info("Recording webcam feed to temp file %s (%.1f fps)", tmp_mp4, fps)
+
+    # API status poll interval (wall clock, only in live/non-dry-run mode)
+    _last_status_poll = time.monotonic()
+    _STATUS_POLL_INTERVAL = 1.0  # seconds
 
     def _emit_tracklet(tid: int, buf: Dict[str, Any], end_ts: float) -> None:
         nonlocal uploaded_count
@@ -198,11 +325,22 @@ def run_live_daemon(
             else:
                 logger.error("Failed to upload tracklet %s: %s", meta.tracklet_id, exc)
 
-    t0_wall = time.monotonic()
     try:
         while True:
             if dry_run_frames is not None and frames_processed >= dry_run_frames:
                 break
+
+            # Check stop signals (live mode only)
+            if dry_run_frames is None:
+                if _STOP_REQUESTED:
+                    logger.info("Stop flag set — exiting capture loop.")
+                    break
+                now = time.monotonic()
+                if now - _last_status_poll >= _STATUS_POLL_INTERVAL:
+                    _last_status_poll = now
+                    if not _poll_api_active(api_url):
+                        logger.info("API reported active=false — exiting capture loop.")
+                        break
 
             if use_synthetic:
                 frame = generate_synthetic_frame(frames_processed)
@@ -212,11 +350,13 @@ def run_live_daemon(
                 if not ok or frame is None:
                     break
 
-            timestamp = (
-                frames_processed / fps
-                if dry_run_frames is not None
-                else (time.monotonic() - t0_wall)
-            )
+            # Timestamps derived from recorded frame counter (aligns with MP4)
+            timestamp = frames_processed / fps
+
+            # Write raw frame to VideoWriter
+            if writer is not None:
+                writer.write(frame)
+
             detections = det.detect(frame)
             active_tracks = tracker.update(detections, frame)
 
@@ -243,8 +383,21 @@ def run_live_daemon(
     except KeyboardInterrupt:
         logger.info("Live webcam daemon stopped by user interrupt.")
     finally:
+        if writer is not None:
+            writer.release()
+            logger.info("VideoWriter released.")
         if cap is not None:
             cap.release()
+
+        # Finalise the MP4: remux with ffmpeg if available, else rename temp file
+        if tmp_mp4 is not None and tmp_mp4.exists() and final_mp4 is not None:
+            if _remux_with_ffmpeg(tmp_mp4, final_mp4):
+                tmp_mp4.unlink(missing_ok=True)
+                logger.info("Remuxed webcam recording to %s (faststart)", final_mp4)
+            else:
+                # ffmpeg not available — rename raw mp4v container as-is
+                tmp_mp4.replace(final_mp4)
+                logger.info("Saved webcam recording to %s (mp4v, no remux)", final_mp4)
 
     for tid, buf in buffers.items():
         if buf["frames"]:
@@ -255,6 +408,7 @@ def run_live_daemon(
         "tracklets_emitted": len(emitted),
         "uploaded_count": uploaded_count,
         "tracklets": emitted,
+        "recording_path": str(final_mp4) if final_mp4 and final_mp4.exists() else None,
     }
 
 
@@ -282,6 +436,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
     logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
+    _register_signals()
     args = parse_args(argv)
     summary = run_live_daemon(
         source=args.source,
@@ -294,10 +449,12 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         mock_detector=args.mock_detector,
         skip_upload=args.skip_upload,
     )
+    rec = summary.get("recording_path")
     print(
         f"Live daemon finished: frames={summary['frames_processed']}, "
         f"tracklets_emitted={summary['tracklets_emitted']}, "
         f"uploaded={summary['uploaded_count']}"
+        + (f", recording={rec}" if rec else "")
     )
 
 
