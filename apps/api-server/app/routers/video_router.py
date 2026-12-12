@@ -77,6 +77,11 @@ def resolve_safe_video_path(raw_videos_dir: Path, video_id: str) -> Path:
     if not candidate.is_relative_to(base_dir) or candidate.parent != base_dir:
         raise HTTPException(status_code=400, detail="Invalid video_id: path traversal blocked.")
 
+    if (not candidate.exists() or not candidate.is_file()) and not video_id.lower().endswith(".mp4"):
+        mp4_candidate = (base_dir / f"{video_id}.mp4").resolve()
+        if mp4_candidate.is_relative_to(base_dir) and mp4_candidate.parent == base_dir:
+            candidate = mp4_candidate
+
     if not candidate.exists() or not candidate.is_file():
         raise HTTPException(status_code=404, detail=f"Video '{video_id}' not found.")
 

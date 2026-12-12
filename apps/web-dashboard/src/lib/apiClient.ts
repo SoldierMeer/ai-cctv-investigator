@@ -54,6 +54,10 @@ export function getVideoStreamUrl(videoId: string): string {
   return `${API_BASE_URL}/api/v1/video/${encodeURIComponent(cleanId)}`;
 }
 
+export function getLivePreviewUrl(): string {
+  return `${API_BASE_URL}/api/v1/ingest/live/stream`;
+}
+
 export function getCropImageUrl(cropPath: string): string {
   const normalized = cropPath.replace(/\\/g, "/").trim();
   if (/^https?:\/\//i.test(normalized)) {

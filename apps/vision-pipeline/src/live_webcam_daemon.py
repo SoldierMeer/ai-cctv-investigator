@@ -17,6 +17,7 @@ Stopping is triggered by:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import Future, ThreadPoolExecutor
 import logging
 import os
 import shutil
@@ -142,7 +143,7 @@ def post_tracklet_to_api(
     metadata: TrackletMetadata,
     crops_dir: Path,
     http_client: Optional[Any] = None,
-    timeout_sec: float = 5.0,
+    timeout_sec: float = 15.0,
 ) -> Dict[str, Any]:
     """POST multipart crop image(s) + JSON `TrackletMetadata` to `/api/v1/ingest/live`."""
     crop_files = _resolve_crop_files(metadata.crop_paths, crops_dir)
@@ -242,12 +243,22 @@ def run_live_daemon(
     else:
         # Live capture
         src_arg: Union[int, str] = int(source) if source.isdigit() else source
-        cap = cv2.VideoCapture(src_arg)
+        if sys.platform.startswith("win") and isinstance(src_arg, int):
+            cap = cv2.VideoCapture(src_arg, cv2.CAP_DSHOW)
+            if not cap.isOpened():
+                cap.release()
+                cap = cv2.VideoCapture(src_arg)
+        else:
+            cap = cv2.VideoCapture(src_arg)
         if not cap.isOpened():
             raise RuntimeError(f"Could not open video source: {source}")
         stream_fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
         if np.isfinite(stream_fps) and stream_fps > 0.0:
             fps = stream_fps
+
+        # Pre-warm lazy detector weights before the capture loop starts
+        if hasattr(det, "model"):
+            _ = det.model
 
         # Decide recording path
         if record_path is False:  # type: ignore[comparison-overlap]
@@ -267,6 +278,15 @@ def run_live_daemon(
     emitted: List[TrackletMetadata] = []
     uploaded_count = 0
     frames_processed = 0
+    frames_written = 0
+    is_live_cam = dry_run_frames is None and source.isdigit()
+    writer_fps = min(float(fps), 10.0) if is_live_cam else float(fps)
+
+    preview_dir = final_mp4.parent if final_mp4 is not None else (REPO_ROOT / "data" / "raw_videos")
+    preview_dst: Optional[Path] = (preview_dir / "webcam_0_preview.jpg") if dry_run_frames is None else None
+    preview_tmp: Optional[Path] = (preview_dir / ".webcam_0_preview.tmp.jpg") if dry_run_frames is None else None
+    if preview_dir is not None and dry_run_frames is None:
+        preview_dir.mkdir(parents=True, exist_ok=True)
 
     # Initialise VideoWriter for live recording (not used in dry-run mode)
     if should_record and final_mp4 is not None and cap is not None:
@@ -277,18 +297,23 @@ def run_live_daemon(
         os.close(tmp_fd)
         tmp_mp4 = Path(tmp_name)
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-        writer = cv2.VideoWriter(str(tmp_mp4), fourcc, fps, (frame_w, frame_h))
+        writer = cv2.VideoWriter(str(tmp_mp4), fourcc, writer_fps, (frame_w, frame_h))
         if not writer.isOpened():
             logger.warning("VideoWriter failed to open %s — recording disabled.", tmp_mp4)
             writer = None
             tmp_mp4.unlink(missing_ok=True)
             tmp_mp4 = None
         else:
-            logger.info("Recording webcam feed to temp file %s (%.1f fps)", tmp_mp4, fps)
+            logger.info("Recording webcam feed to temp file %s (%.1f fps)", tmp_mp4, writer_fps)
 
     # API status poll interval (wall clock, only in live/non-dry-run mode)
     _last_status_poll = time.monotonic()
+    _last_preview_write = 0.0
     _STATUS_POLL_INTERVAL = 1.0  # seconds
+    capture_t0: Optional[float] = None
+
+    upload_pool = ThreadPoolExecutor(max_workers=1) if (http_client is None and not skip_upload) else None
+    upload_futures: List[Future[Dict[str, Any]]] = []
 
     def _emit_tracklet(tid: int, buf: Dict[str, Any], end_ts: float) -> None:
         nonlocal uploaded_count
@@ -305,6 +330,18 @@ def run_live_daemon(
         emitted.append(meta)
 
         if skip_upload:
+            return
+
+        if upload_pool is not None:
+            upload_futures.append(
+                upload_pool.submit(
+                    post_tracklet_to_api,
+                    api_url,
+                    meta,
+                    crp_dir,
+                    None,
+                )
+            )
             return
 
         try:
@@ -350,15 +387,52 @@ def run_live_daemon(
                 if not ok or frame is None:
                     break
 
-            # Timestamps derived from recorded frame counter (aligns with MP4)
-            timestamp = frames_processed / fps
+            if is_live_cam:
+                if capture_t0 is None:
+                    capture_t0 = time.monotonic()
+                timestamp = time.monotonic() - capture_t0
+            else:
+                # Deterministic frame-counter timeline for dry-runs / prerecorded files
+                timestamp = frames_processed / fps
 
-            # Write raw frame to VideoWriter
+            # Write frame(s) to VideoWriter paced to writer_fps so MP4 timeline aligns 1:1
             if writer is not None:
-                writer.write(frame)
+                if is_live_cam:
+                    target_frames = 1 + int(round(timestamp * writer_fps))
+                    repeat_count = max(1, min(30, target_frames - frames_written))
+                    for _ in range(repeat_count):
+                        writer.write(frame)
+                    frames_written += repeat_count
+                else:
+                    writer.write(frame)
+                    frames_written += 1
 
             detections = det.detect(frame)
             active_tracks = tracker.update(detections, frame)
+
+            # Write live preview JPEG (~10 FPS max) for MJPEG endpoint
+            if preview_dst is not None and preview_tmp is not None:
+                now_prev = time.monotonic()
+                if now_prev - _last_preview_write >= 0.10:
+                    _last_preview_write = now_prev
+                    preview_frame = frame.copy()
+                    for trk in active_tracks:
+                        bx1, by1, bx2, by2 = [int(round(v)) for v in trk["bbox"]]
+                        cv2.rectangle(preview_frame, (bx1, by1), (bx2, by2), (34, 211, 238), 2)
+                        cv2.putText(
+                            preview_frame,
+                            f"ID {trk['track_id']}",
+                            (bx1, max(18, by1 - 6)),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.55,
+                            (34, 211, 238),
+                            2,
+                        )
+                    try:
+                        if cv2.imwrite(str(preview_tmp), preview_frame):
+                            preview_tmp.replace(preview_dst)
+                    except OSError:
+                        pass
 
             for trk in active_tracks:
                 tid = int(trk["track_id"])
@@ -369,7 +443,7 @@ def run_live_daemon(
 
                 buf["frames"].append(
                     {
-                        "frame": frame.copy(),
+                        "frame": frame if is_live_cam else frame.copy(),
                         "bbox": trk["bbox"],
                         "timestamp": timestamp,
                     }
@@ -383,6 +457,10 @@ def run_live_daemon(
     except KeyboardInterrupt:
         logger.info("Live webcam daemon stopped by user interrupt.")
     finally:
+        if preview_tmp is not None:
+            preview_tmp.unlink(missing_ok=True)
+        if preview_dst is not None:
+            preview_dst.unlink(missing_ok=True)
         if writer is not None:
             writer.release()
             logger.info("VideoWriter released.")
@@ -402,6 +480,15 @@ def run_live_daemon(
     for tid, buf in buffers.items():
         if buf["frames"]:
             _emit_tracklet(tid, buf, buf["frames"][-1]["timestamp"])
+
+    if upload_pool is not None:
+        upload_pool.shutdown(wait=True)
+        for fut in upload_futures:
+            try:
+                fut.result()
+                uploaded_count += 1
+            except Exception as exc:
+                logger.error("Failed to upload tracklet asynchronously: %s", exc)
 
     return {
         "frames_processed": frames_processed,

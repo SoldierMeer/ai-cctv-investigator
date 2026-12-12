@@ -15,6 +15,7 @@ export interface LiveDefenseRoomToggleProps {
   onToggle: (enabled: boolean) => void;
   externalTrackletCount?: number | null;
   onHealthUpdate?: (health: HealthResponse) => void;
+  onLiveCameraStatusChange?: (active: boolean) => void;
 }
 
 export function LiveDefenseRoomToggle({
@@ -22,6 +23,7 @@ export function LiveDefenseRoomToggle({
   onToggle,
   externalTrackletCount = null,
   onHealthUpdate,
+  onLiveCameraStatusChange,
 }: LiveDefenseRoomToggleProps) {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [offline, setOffline] = useState<boolean>(false);
@@ -63,6 +65,7 @@ export function LiveDefenseRoomToggle({
         const status = await fetchLiveCameraStatus();
         if (!active) return;
         setCameraActive(status.active);
+        onLiveCameraStatusChange?.(status.active);
       } catch {
         // API may be offline; keep last known state
       }
@@ -71,7 +74,7 @@ export function LiveDefenseRoomToggle({
     void syncStatus();
     const timer = setInterval(() => { void syncStatus(); }, 3000);
     return () => { active = false; clearInterval(timer); };
-  }, []);
+  }, [onLiveCameraStatusChange]);
 
   const handleStartCamera = useCallback(async () => {
     setCameraLoading(true);
@@ -79,6 +82,7 @@ export function LiveDefenseRoomToggle({
     try {
       await startLiveCamera();
       setCameraActive(true);
+      onLiveCameraStatusChange?.(true);
       // Switch UI to Live Defense Room mode automatically
       onToggle(true);
     } catch (err) {
@@ -86,7 +90,7 @@ export function LiveDefenseRoomToggle({
     } finally {
       setCameraLoading(false);
     }
-  }, [onToggle]);
+  }, [onLiveCameraStatusChange, onToggle]);
 
   const handleStopCamera = useCallback(async () => {
     setCameraLoading(true);
@@ -95,13 +99,14 @@ export function LiveDefenseRoomToggle({
     try {
       await stopLiveCamera();
       setCameraActive(false);
+      onLiveCameraStatusChange?.(false);
     } catch (err) {
       setCameraError(err instanceof Error ? err.message : "Failed to stop camera.");
     } finally {
       setCameraLoading(false);
       setFinalizing(false);
     }
-  }, []);
+  }, [onLiveCameraStatusChange]);
 
   const indexedCount = externalTrackletCount ?? health?.total_indexed_tracklets ?? null;
 
