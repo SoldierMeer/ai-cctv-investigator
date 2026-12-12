@@ -8,8 +8,9 @@ Also exposes live camera lifecycle endpoints:
 
 from __future__ import annotations
 
+import asyncio
 import json
-import shutil
+import os
 import subprocess
 import sys
 import threading
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ValidationError
 from starlette.datastructures import UploadFile
 
@@ -38,8 +40,7 @@ _live_proc: Optional[subprocess.Popen] = None  # type: ignore[type-arg]
 _live_active: bool = False
 
 _DAEMON_SCRIPT = (
-    Path(__file__).resolve().parents[3]  # repo root
-    / "apps" / "vision-pipeline" / "src" / "live_webcam_daemon.py"
+    REPO_ROOT / "apps" / "vision-pipeline" / "src" / "live_webcam_daemon.py"
 )
 
 
@@ -83,8 +84,12 @@ class LiveCameraStopResponse(BaseModel):
 @router.get("/ingest/live/status", response_model=LiveCameraStatusResponse)
 async def get_live_camera_status() -> LiveCameraStatusResponse:
     """Return whether the live webcam daemon is currently active."""
+    global _live_active, _live_proc
     with _live_lock:
         active = _live_active and _proc_alive()
+        if _live_active and not _proc_alive():
+            _live_active = False
+            _live_proc = None
     return LiveCameraStatusResponse(active=active)
 
 
@@ -112,24 +117,66 @@ async def start_live_camera(request: Request) -> LiveCameraStartResponse:
         # Build the subprocess command using the same Python interpreter
         cmd = [
             sys.executable,
+            "-u",
             str(_DAEMON_SCRIPT),
             "--source", "0",
             "--api-url", "http://localhost:8000",
         ]
-        _live_proc = subprocess.Popen(
-            cmd,
-            cwd=str(REPO_ROOT),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
+        log_path = REPO_ROOT / "data" / "live_webcam.log"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_fh = open(log_path, "wb")
+        try:
+            _live_proc = subprocess.Popen(
+                cmd,
+                cwd=str(REPO_ROOT),
+                stdout=log_fh,
+                stderr=subprocess.STDOUT,
+            )
+        finally:
+            log_fh.close()
         _live_active = True
 
     return LiveCameraStartResponse(status="started", pid=_live_proc.pid)
 
 
+@router.get("/ingest/live/stream")
+async def stream_live_preview(request: Request) -> StreamingResponse:
+    """Stream live webcam frames as MJPEG (`multipart/x-mixed-replace`) while active."""
+    settings = request.app.state.settings
+    preview_path = settings.raw_videos_dir / "webcam_0_preview.jpg"
+
+    async def _mjpeg_generator():
+        while True:
+            if await request.is_disconnected():
+                break
+            with _live_lock:
+                active = _live_active and _proc_alive()
+            if not active:
+                break
+            if preview_path.exists():
+                try:
+                    frame_bytes = preview_path.read_bytes()
+                    if frame_bytes:
+                        yield (
+                            b"--frame\r\n"
+                            b"Content-Type: image/jpeg\r\n"
+                            b"Cache-Control: no-store\r\n\r\n"
+                            + frame_bytes
+                            + b"\r\n"
+                        )
+                except OSError:
+                    pass
+            await asyncio.sleep(0.1)
+
+    return StreamingResponse(
+        _mjpeg_generator(),
+        media_type="multipart/x-mixed-replace; boundary=frame",
+    )
+
+
 @router.post("/ingest/live/stop", response_model=LiveCameraStopResponse)
 async def stop_live_camera(request: Request) -> LiveCameraStopResponse:
-    """Terminate the live webcam daemon and wait up to 5 s for MP4 finalisation."""
+    """Signal graceful stop and wait up to 5 s for VideoWriter MP4 finalisation."""
     global _live_proc, _live_active
 
     with _live_lock:
@@ -138,18 +185,31 @@ async def stop_live_camera(request: Request) -> LiveCameraStopResponse:
         _live_proc = None
 
     if proc is None or proc.poll() is not None:
-        # Already stopped
         return LiveCameraStopResponse(status="already_stopped")
 
-    # Send SIGTERM (graceful) then wait
-    try:
-        proc.terminate()
-    except OSError:
-        pass
+    start_wait = time.monotonic()
+    deadline = start_wait + 6.5
 
-    deadline = time.monotonic() + 5.0
-    while time.monotonic() < deadline and proc.poll() is None:
-        time.sleep(0.1)
+    # On POSIX SIGTERM runs the signal handler cleanly; on Windows let the
+    # daemon's 1s /status poll observe active=false first so VideoWriter.release
+    # and trailing tracklet upload complete cleanly.
+    if os.name != "nt":
+        try:
+            proc.terminate()
+        except OSError:
+            pass
+
+    grace_deadline = start_wait + 4.5
+    while time.monotonic() < grace_deadline and proc.poll() is None:
+        await asyncio.sleep(0.1)
+
+    if proc.poll() is None:
+        try:
+            proc.terminate()
+        except OSError:
+            pass
+        while time.monotonic() < deadline and proc.poll() is None:
+            await asyncio.sleep(0.1)
 
     if proc.poll() is None:
         try:
@@ -157,7 +217,6 @@ async def stop_live_camera(request: Request) -> LiveCameraStopResponse:
         except OSError:
             pass
 
-    # Check whether the MP4 was written
     recording_path: Optional[str] = None
     mp4_candidate = REPO_ROOT / "data" / "raw_videos" / "webcam_0.mp4"
     if mp4_candidate.exists() and mp4_candidate.stat().st_size > 0:

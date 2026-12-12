@@ -5,23 +5,26 @@ import {
   AlertTriangle,
   Film,
   Play,
+  Radio,
   Repeat,
   RotateCcw,
 } from "lucide-react";
 import type { TrackletMetadata } from "@/lib/contracts";
-import { getVideoStreamUrl } from "@/lib/apiClient";
+import { getLivePreviewUrl, getVideoStreamUrl } from "@/lib/apiClient";
 import { formatSimilarityPercent, formatTimestamp } from "@/lib/formatters";
 
 export interface VideoPlaybackHUDProps {
   tracklet: TrackletMetadata | null;
   rank?: number | null;
   similarityScore?: number | null;
+  liveCameraActive?: boolean;
 }
 
 export function VideoPlaybackHUD({
   tracklet,
   rank = null,
   similarityScore = null,
+  liveCameraActive = false,
 }: VideoPlaybackHUDProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [loopWindow, setLoopWindow] = useState<boolean>(true);
@@ -77,9 +80,14 @@ export function VideoPlaybackHUD({
 
   useEffect(() => {
     setRecordingConflict(false);
+    setStreamError(null);
     if (!tracklet) return;
     const baseId = tracklet.video_id.replace(/\.mp4$/i, "");
     if (baseId !== "webcam_0") return;
+    if (liveCameraActive) {
+      setRecordingConflict(true);
+      return;
+    }
 
     // Probe the video endpoint to detect 409
     const url = getVideoStreamUrl(tracklet.video_id);
@@ -88,7 +96,12 @@ export function VideoPlaybackHUD({
         if (r.status === 409) setRecordingConflict(true);
       })
       .catch(() => { /* network error handled by video element's onError */ });
-  }, [tracklet?.tracklet_id, tracklet?.video_id]);
+  }, [tracklet?.tracklet_id, tracklet?.video_id, liveCameraActive]);
+
+  const isLiveTarget =
+    liveCameraActive &&
+    (!tracklet || tracklet.video_id.replace(/\.mp4$/i, "") === "webcam_0");
+  const livePreviewUrl = getLivePreviewUrl();
 
   const windowSpan = tracklet
     ? Math.max(0.1, tracklet.end_sec - tracklet.start_sec)
@@ -110,7 +123,12 @@ export function VideoPlaybackHUD({
           </h2>
         </div>
 
-        {tracklet && (
+        {isLiveTarget ? (
+          <span className="inline-flex items-center gap-1.5 rounded border border-rose-500/40 bg-rose-950/60 px-2.5 py-0.5 font-mono text-xs font-semibold text-rose-300">
+            <Radio className="h-3.5 w-3.5 animate-pulse text-rose-400" />
+            <span>LIVE · source 0</span>
+          </span>
+        ) : tracklet && (
           <div className="flex items-center gap-2">
             {rank !== null && (
               <span className="rounded bg-cyan-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-cyan-300">
@@ -126,7 +144,20 @@ export function VideoPlaybackHUD({
         )}
       </div>
 
-      {!tracklet ? (
+      {isLiveTarget ? (
+        <div className="space-y-3">
+          <div className="overflow-hidden rounded-lg border border-rose-500/40 bg-black">
+            <img
+              src={livePreviewUrl}
+              alt="Live Defense Room Camera Feed"
+              className="aspect-video w-full bg-black object-contain"
+            />
+          </div>
+          <div className="rounded-lg border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">
+            Live recording in progress — click &apos;Stop Live Camera&apos; to save and play webcam_0.mp4.
+          </div>
+        </div>
+      ) : !tracklet ? (
         <div className="flex aspect-video flex-col items-center justify-center rounded-lg border border-dashed border-slate-800 bg-slate-950/70 p-6 text-center">
           <Play className="mb-2 h-8 w-8 text-slate-600" />
           <p className="text-sm font-medium text-slate-300">

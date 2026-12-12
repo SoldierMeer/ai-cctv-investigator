@@ -22,6 +22,7 @@ export default function InvestigatorCommandCenterPage() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [hasSearched, setHasSearched] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [liveCameraActive, setLiveCameraActive] = useState<boolean>(false);
 
   const executeSearch = useCallback(
     async (overrideQuery?: string, overrideDefenseMode?: boolean) => {
@@ -105,6 +106,7 @@ export default function InvestigatorCommandCenterPage() {
             onToggle={handleToggleDefenseMode}
             externalTrackletCount={totalIndexed}
             onHealthUpdate={handleHealthUpdate}
+            onLiveCameraStatusChange={setLiveCameraActive}
           />
         </div>
       </header>
@@ -159,6 +161,7 @@ export default function InvestigatorCommandCenterPage() {
               tracklet={selectedTracklet}
               rank={selectedMatch?.rank ?? null}
               similarityScore={selectedMatch?.similarity_score ?? null}
+              liveCameraActive={liveCameraActive}
             />
 
             <CrossCameraTransitMap
